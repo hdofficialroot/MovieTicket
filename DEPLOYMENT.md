@@ -17,11 +17,11 @@ npx wrangler login
 
 ```bash
 cd api
-npx wrangler d1 create app-db          # use your own name
+npx wrangler d1 create sightline-db          # use your own name
 ```
 
 It prints a `database_id`. Put it in `api/wrangler.jsonc` → `d1_databases[0].database_id`,
-replacing the `__SET_ME__` placeholder, and make sure `database_name` matches the name you
+replacing the one there, and make sure `database_name` matches the name you
 just used — it also appears in the `db:*` scripts in `api/package.json`.
 
 Local development ignores both values entirely; miniflare makes its own database.
@@ -50,13 +50,13 @@ npm run db:migrate:prod                # applies migrations to the remote D1
 npm run deploy:cf
 ```
 
-Wrangler prints the deployed URL, e.g. `https://app-api.<your-subdomain>.workers.dev`.
+Wrangler prints the deployed URL, e.g. `https://sightline-api.<your-subdomain>.workers.dev`.
 
 ## 4. Deploy the UI
 
 ```bash
 cd ui
-VITE_API_BASE=https://app-api.<your-subdomain>.workers.dev npm run build
+VITE_API_BASE=https://sightline-api.<your-subdomain>.workers.dev npm run build
 npx wrangler deploy
 ```
 
@@ -76,11 +76,11 @@ time, so they cannot reach the API. Use the production domain.
 
 ## 5. Close the loop — CORS
 
-Back in `api/wrangler.jsonc` → `vars`, replace both `__SET_ME__` placeholders:
+Back in `api/wrangler.jsonc` → `vars`, set both origins:
 
 ```jsonc
-"CORS_ORIGIN":     "https://app-ui.<your-subdomain>.workers.dev,http://localhost:5173",
-"BETTER_AUTH_URL": "https://app-api.<your-subdomain>.workers.dev",
+"CORS_ORIGIN":     "https://sightline.<your-subdomain>.workers.dev,http://localhost:5173",
+"BETTER_AUTH_URL": "https://sightline-api.<your-subdomain>.workers.dev",
 ```
 
 Then redeploy the API: `cd api && npm run deploy:cf`.
@@ -103,7 +103,7 @@ the first account.
 ```bash
 cd api
 read -s "SEED_PASSWORD?Password for the seeded accounts: " && export SEED_PASSWORD   # zsh
-BASE_URL=https://app-api.<your-subdomain>.workers.dev npm run db:seed:prod
+BASE_URL=https://sightline-api.<your-subdomain>.workers.dev npm run db:seed:prod
 ```
 
 ⚠️ The seed's credentials are **development** credentials, and `db:seed:prod` starts by
@@ -114,7 +114,7 @@ real bookings — or create the first account by hand and skip this step.
 ## 7. Verify
 
 ```bash
-API=https://app-api.<your-subdomain>.workers.dev
+API=https://sightline-api.<your-subdomain>.workers.dev
 
 curl -s $API/health                     # {"ok":true,"db":"up"}
 
@@ -174,7 +174,7 @@ be undone by rolling back the code — the data is gone. Treat destructive migra
 one-way and take a D1 export first:
 
 ```bash
-npx wrangler d1 export app-db --remote --output=backup.sql
+npx wrangler d1 export sightline-db --remote --output=backup.sql
 ```
 
 ## Continuous deployment

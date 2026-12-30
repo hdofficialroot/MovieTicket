@@ -1,10 +1,9 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
 
-  // ⚠️ RENAME ME. This is the Worker's name and it becomes part of its default hostname
-  // (https://app-api.<your-subdomain>.workers.dev). Change it before the first deploy;
-  // changing it afterwards creates a *second* Worker rather than renaming the first.
-  "name": "app-api",
+  // Part of the hostname: https://sightline-api.<subdomain>.workers.dev.
+  // Changing it afterwards creates a *second* Worker rather than renaming the first.
+  "name": "sightline-api",
 
   "main": "src/app.ts",
   "compatibility_date": "2026-08-11",
@@ -32,10 +31,6 @@
     "NODE_ENV": "production",
     "LOG_LEVEL": "info",
 
-    // ⚠️ Both placeholders below MUST be replaced before the first deploy.
-    // They are deliberately not valid URLs so a premature deploy fails loudly at startup
-    // rather than silently rejecting every browser request.
-
     // Origin(s) of the UI that calls this API. Comma-separated, no trailing slashes —
     // a browser's `Origin` header never has one and these are compared as exact strings.
     // Also becomes Better Auth's `trustedOrigins` (CSRF).
@@ -45,10 +40,10 @@
     // browser blocks the response before any JavaScript sees it, and `fetch` rejects the
     // same way it does for an unreachable host — so the app reports "can't reach the
     // server" for what is actually a working server refusing an unknown origin.
-    "CORS_ORIGIN": "__SET_ME__https://app-ui.example.workers.dev,http://localhost:5173",
+    "CORS_ORIGIN": "https://sightline.hdofficialroot.workers.dev",
 
-    // Public origin of THIS Worker, e.g. https://app-api.<subdomain>.workers.dev
-    "BETTER_AUTH_URL": "__SET_ME__https://app-api.example.workers.dev",
+    // Public origin of THIS Worker, e.g. https://sightline-api.<subdomain>.workers.dev
+    "BETTER_AUTH_URL": "https://sightline-api.hdofficialroot.workers.dev",
 
     // Accounts created with a username still need an email column, so one is derived as
     // <username>@<this domain>. No mail is ever sent to it — there is no SMTP, no
@@ -61,11 +56,13 @@
       "binding": "DB",
       // ⚠️ Must match the name you pass to `wrangler d1 create` and the name in the
       // `db:*` scripts in package.json.
-      "database_name": "app-db",
+      "database_name": "sightline-db",
       "migrations_dir": "./src/db/migrations",
-      // ⚠️ Replace with the id printed by `npx wrangler d1 create app-db`.
+      // From `npx wrangler d1 create sightline-db`.
       // Local development ignores this entirely — miniflare makes its own database.
-      "database_id": "__SET_ME__00000000-0000-0000-0000-000000000000"
+      "database_id": "51f79071-c2df-44a6-89ee-76826ce22bf6",
+      // Names the local database, so `wrangler dev` keeps its own data.
+      "preview_database_id": "__SET_ME__00000000-0000-0000-0000-000000000000"
     }
   ]
 }

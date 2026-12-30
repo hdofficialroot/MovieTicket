@@ -52,7 +52,7 @@ looks exactly like an unreachable server and leaves nothing in the logs.
 points at the API Worker's origin:
 
 ```bash
-VITE_API_BASE=https://app-api.<subdomain>.workers.dev npm run build
+VITE_API_BASE=https://sightline-api.<subdomain>.workers.dev npm run build
 npx wrangler deploy
 ```
 

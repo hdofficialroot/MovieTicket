@@ -164,7 +164,7 @@ dropped a column cannot be undone by rolling back the Worker, because the data i
 an export first when a change is destructive:
 
 ```bash
-npx wrangler d1 export app-db --remote --output=backup.sql
+npx wrangler d1 export sightline-db --remote --output=backup.sql
 ```
 
 `drizzle.config.ts` and the runtime client both read `src/db/schema/index.ts`, so a table

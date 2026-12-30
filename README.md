@@ -84,18 +84,10 @@ Worth opening straight away:
 | http://localhost:8787/health             | Liveness plus a real database round-trip        |
 | http://localhost:5173                    | The app                                         |
 
-## Making it yours
+## Live demo
 
-The code still has the template's placeholder names in four places. Change them before the first
-deploy — a Worker's name is part of its hostname, and renaming afterwards creates a second
-Worker rather than renaming the first.
-
-| Placeholder | Where                                                                               |
-| ----------- | ----------------------------------------------------------------------------------- |
-| `app-api`   | `api/package.json` (name), `api/wrangler.jsonc` (name)                              |
-| `app-ui`    | `ui/package.json` (name), `ui/wrangler.jsonc` (name)                                |
-| `app-db`    | `api/wrangler.jsonc` (`database_name`) and the `db:*` scripts in `api/package.json` |
-| `app.local` | `AUTH_EMAIL_DOMAIN` in `api/.dev.vars.example` and `api/wrangler.jsonc`             |
+- Site: https://sightline.hdofficialroot.workers.dev
+- API: https://sightline-api.hdofficialroot.workers.dev/docs
 
 ## How a request flows
 
@@ -151,7 +143,7 @@ checker and still fail to build for `workerd`. The dry-run deploy is the cheap p
 ## Deploying
 
 See [DEPLOYMENT.md](DEPLOYMENT.md). The short version: create the D1 database, put the
-secret in with `wrangler secret put`, replace the two `__SET_ME__` placeholders in
+secret in with `wrangler secret put`, set the two origins in
 `api/wrangler.jsonc`, deploy the API, then deploy the UI with `VITE_API_BASE` pointing at
 it — and add the UI's origin to the API's `CORS_ORIGIN`.
 
