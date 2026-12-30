@@ -30,3 +30,18 @@ export async function tryCatch<T>(
     };
   }
 }
+
+/**
+ * Whether a D1 constraint rejected the write. Drizzle wraps the D1 error, so the text that
+ * names the constraint may be on `cause` rather than on the error itself.
+ */
+export function isConstraintError(
+  error: unknown,
+  kind: "FOREIGN KEY" | "UNIQUE",
+): boolean {
+  for (let current = error; current instanceof Error; current = current.cause) {
+    if (current.message.includes(`${kind} constraint failed`))
+      return true;
+  }
+  return false;
+}

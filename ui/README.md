@@ -23,6 +23,9 @@ globals.css            the whole stylesheet — tokens for light and dark
 index.html             the shell Vite builds around
 lib/
   api.ts               every call to the API goes through here
+  seat-geometry.ts     where each seat is and what it sees; no three.js, and tested
+  auditorium.ts        the 3D room (three.js, loaded only when a room opens)
+  film-scenes.ts       the drawn films on the screen and posters
   session.ts           the stored session; the localStorage decision is documented here
   use-session.ts       the session as a React hook
   toast.ts             transient messages, raisable from non-React code
@@ -31,8 +34,11 @@ components/
   RequireAuth.tsx      route guard (routing, not security)
   Toaster.tsx          renders what toast() raises
 routes/
-  Login.tsx            sign in
-  Posts.tsx            the reference screen: list, create, publish, delete
+  Home, MovieDetail    browsing
+  SeatPicker.tsx       the 3D room beside the seat map
+  BookingDetail.tsx    checkout, then the ticket
+  Bookings, Login      my tickets; sign in and sign up
+  manage/              shows, theatres and screens, catalogue, check-in
 ```
 
 ## Talking to the API
@@ -63,9 +69,9 @@ and sign-in fails with what looks like an unreachable server; see
 One function for every request. It handles what a component should not repeat:
 
 ```ts
-const page = await api<PostPage>("/posts?limit=50");
-await api("/posts", { method: "POST", body: JSON.stringify({ title, body }) });
-await api(`/posts/${id}`, { method: "DELETE" });   // 204 → resolves undefined
+const { items } = await api<{ items: Movie[] }>("/movies");
+await api("/bookings", { method: "POST", body: JSON.stringify({ showId, seats }) });
+await api(`/shows/${id}`, { method: "DELETE" });   // 204 → resolves undefined
 ```
 
 - Attaches the bearer token and `Content-Type` automatically.
@@ -108,6 +114,7 @@ Light and dark are both defined, via `prefers-color-scheme`. `<meta name="color-
 npm run lint           # ESLint — also the formatter; there is no Prettier here
 npm run lint:fix
 npm run typecheck
+npm test               # the seat geometry, on Node's own test runner
 npm run build          # typechecks, then bundles
 ```
 
@@ -122,7 +129,7 @@ allowed, so `components/AppShell.tsx` and `lib/use-session.ts` are each idiomati
 
 ## Extending it
 
-- **A new page**: a component in `routes/`, plus a `<Route>` in `main.tsx` wrapped in
+- **A new page**: a component in `routes/`, plus a `<Route>` in `main.tsx`, nested under
   `RequireAuth` if it needs a session.
 - **A new API call**: `api<T>("/path")`. Write the `T` to match
   [`../docs/API.md`](../docs/API.md) — there is no code generation here, so that document is

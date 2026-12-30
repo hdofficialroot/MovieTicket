@@ -1,12 +1,22 @@
+import { bookingsRouter } from "@/api/routes/bookings/bookings.main";
 import { indexRouter } from "@/api/routes/index/index.main";
 import { meRouter } from "@/api/routes/me/me.main";
-import { postsRouter } from "@/api/routes/posts/posts.main";
+import { moviesRouter } from "@/api/routes/movies/movies.main";
+import { showsRouter } from "@/api/routes/shows/shows.main";
+import { theatresRouter } from "@/api/routes/theatres/theatres.main";
 import { createApplication } from "@/lib/factories/create-application";
 
 const app = createApplication();
 
 /** Every feature router. Adding a feature is one import and one line here. */
-const apiRoutes = [indexRouter, meRouter, postsRouter] as const;
+const apiRoutes = [
+  indexRouter,
+  meRouter,
+  moviesRouter,
+  theatresRouter,
+  showsRouter,
+  bookingsRouter,
+] as const;
 
 apiRoutes.forEach(route => app.route("/", route));
 

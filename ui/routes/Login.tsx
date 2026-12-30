@@ -1,95 +1,108 @@
 import { useState } from "react";
-import { Navigate, useLocation, useNavigate } from "react-router";
+import { Link, Navigate, useLocation } from "react-router";
 
-import { ApiError, signIn } from "@/lib/api";
+import { ApiError, signIn, signUp } from "@/lib/api";
 import { useSession } from "@/lib/use-session";
 
-export default function Login() {
+/** Every kind of account signs in here. What opens afterwards depends on its role. */
+export default function Login({ creating = false }: { creating?: boolean }) {
   const session = useSession();
-  const navigate = useNavigate();
   const location = useLocation();
-
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
   const [error, setError] = useState<null | string>(null);
   const [busy, setBusy] = useState(false);
 
-  // Already signed in — don't show a sign-in form to someone who has a session.
+  const from = (location.state as { from?: string } | null)?.from;
+
   if (session)
-    return <Navigate to="/" replace />;
+    return <Navigate to={from ?? (session.role === "manager" ? "/manage" : "/")} replace />;
 
-  const destination = (location.state as { from?: string } | null)?.from ?? "/";
-
-  async function handleSubmit(event: React.FormEvent) {
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const field = (name: string) => String(form.get(name) ?? "");
     setBusy(true);
     setError(null);
 
     try {
-      await signIn(username.trim(), password);
-      navigate(destination, { replace: true });
+      // The redirect above takes over once there is a session.
+      if (creating)
+        await signUp({ name: field("name").trim(), email: field("email").trim(), password: field("password") });
+      else
+        await signIn(field("login").trim(), field("password"));
     }
     catch (cause) {
       // Shown inline rather than as a toast: the error belongs next to the fields it is
       // about, and it should stay on screen while they are corrected.
-      setError(
-        cause instanceof ApiError ? cause.message : "Something went wrong signing in.",
-      );
-    }
-    finally {
+      setError(cause instanceof ApiError ? cause.message : "Something went wrong. Try again.");
       setBusy(false);
     }
   }
 
   return (
-    <div className="auth">
-      <form className="card auth__card" onSubmit={handleSubmit}>
-        <h1 className="auth__title">Sign in</h1>
+    <section className="page auth">
+      <form className="card stack" onSubmit={handleSubmit}>
+        <h1>{creating ? "Create your account" : "Sign in"}</h1>
+        {from?.startsWith("/shows/") && <p className="muted">Your seats are waiting on the next page.</p>}
+
+        {creating
+          ? (
+              <>
+                <label className="field">
+                  Name
+                  <input className="input" name="name" autoComplete="name" required maxLength={120} />
+                </label>
+                <label className="field">
+                  Email
+                  <input className="input" name="email" type="email" autoComplete="email" required />
+                </label>
+              </>
+            )
+          : (
+              <label className="field">
+                Email or username
+                <input className="input" name="login" autoComplete="username" autoCapitalize="none" required />
+              </label>
+            )}
 
         <label className="field">
-          <span className="field__label">Username</span>
+          Password
           <input
             className="input"
-            value={username}
-            onChange={event => setUsername(event.target.value)}
-            autoComplete="username"
-            autoFocus
-            required
-          />
-        </label>
-
-        <label className="field">
-          <span className="field__label">Password</span>
-          <input
-            className="input"
+            name="password"
             type="password"
-            value={password}
-            onChange={event => setPassword(event.target.value)}
-            autoComplete="current-password"
+            autoComplete={creating ? "new-password" : "current-password"}
+            minLength={creating ? 8 : undefined}
             required
           />
+          {creating && <span className="muted small">At least 8 characters</span>}
         </label>
 
-        {error && (
-          <p className="alert alert--error" role="alert">
-            {error}
-          </p>
-        )}
+        {error && <p className="alert" role="alert">{error}</p>}
 
         <button className="button button--primary" type="submit" disabled={busy}>
-          {busy ? "Signing in…" : "Sign in"}
+          {busy ? "One moment…" : creating ? "Create account" : "Sign in"}
         </button>
 
-        <p className="auth__hint">
-          Seeded development login:
-          {" "}
-          <code>admin</code>
-          {" "}
-          /
-          {" "}
-          <code>admin12345</code>
+        <p className="muted">
+          {creating ? "Already have an account? " : "New here? "}
+          <Link to={creating ? "/login" : "/signup"} state={location.state}>
+            {creating ? "Sign in" : "Create an account"}
+          </Link>
         </p>
+
+        {/* Compiled out of a production build, along with the credentials. */}
+        {import.meta.env.DEV && !creating && (
+          <p className="muted small">
+            Seeded for development:
+            {" "}
+            <code>customer / customer12345</code>
+            {" "}
+            <code>manager / manager12345</code>
+            {" "}
+            <code>admin / admin12345</code>
+          </p>
+        )}
       </form>
-    </div>
+    </section>
   );
 }

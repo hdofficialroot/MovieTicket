@@ -17,6 +17,8 @@
     "resolveJsonModule": true,
     "skipLibCheck": true,
     "noEmit": true,
+    // Lets `node --test` run a .test.ts file, which needs real file extensions.
+    "allowImportingTsExtensions": true,
     "incremental": true,
 
     "paths": { "@/*": ["./*"] }

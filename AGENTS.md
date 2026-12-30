@@ -160,7 +160,7 @@ Types passing is not the same as resolving and bundling:
 
 ```bash
 cd api && npm run typecheck && npm run lint && npm test && npx wrangler deploy --dry-run
-cd ui  && npm run typecheck && npm run lint && npm run build
+cd ui  && npm run typecheck && npm run lint && npm test && npm run build
 ```
 
 **A dry run is a measurement, not a pass/fail.** Read the numbers it prints and compare them

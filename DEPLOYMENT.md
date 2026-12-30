@@ -64,6 +64,16 @@ npx wrangler deploy
 dashboard afterwards does nothing. Absolute origin, no trailing slash: `lib/api.ts` builds
 requests as `BASE + path`, so a trailing slash produces `//posts` and every route 404s.
 
+### Or put the UI on Vercel
+
+The API has to stay on Cloudflare: it is a Worker using D1, and Vercel has neither. The UI is
+static files and runs anywhere. Import the repository in Vercel with **Root Directory** `ui`
+and an environment variable `VITE_API_BASE` holding the API's origin. `ui/vercel.json` sends
+every path to `index.html`, so reloading a page does not 404.
+
+In step 5, list the Vercel domain in `CORS_ORIGIN`. Preview deployments get a new hostname each
+time, so they cannot reach the API. Use the production domain.
+
 ## 5. Close the loop — CORS
 
 Back in `api/wrangler.jsonc` → `vars`, replace both `__SET_ME__` placeholders:
@@ -92,13 +102,14 @@ the first account.
 
 ```bash
 cd api
+read -s "SEED_PASSWORD?Password for the seeded accounts: " && export SEED_PASSWORD   # zsh
 BASE_URL=https://app-api.<your-subdomain>.workers.dev npm run db:seed:prod
 ```
 
 ⚠️ The seed's credentials are **development** credentials, and `db:seed:prod` starts by
-deleting every row in `user`, `account`, `session` and `posts`. Read
-[`api/scripts/seed.ts`](api/scripts/seed.ts) and change `ADMIN.password` before running it
-against anything that matters — or create the first account by hand and skip this step.
+deleting every row in `user`, `account`, `session` and every movie, show and booking. Set
+`SEED_PASSWORD` for anything reachable from the internet, and never run it once the site has
+real bookings — or create the first account by hand and skip this step.
 
 ## 7. Verify
 

@@ -40,6 +40,9 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Test
+        run: npm test
+
       # `build` typechecks first, so this covers both.
       - name: Typecheck and build
         run: npm run build

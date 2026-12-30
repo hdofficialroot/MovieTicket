@@ -67,7 +67,12 @@ const passwordHash = () => {
  */
 export const resetDatabase = async (): Promise<void> => {
   for (const table of [
-    "posts",
+    "booking_seats",
+    "bookings",
+    "shows",
+    "screens",
+    "theatres",
+    "movies",
     "session",
     "account",
     "verification",

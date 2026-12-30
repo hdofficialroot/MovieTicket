@@ -6,4 +6,7 @@
  * folders keep only the contracts that have no table behind them (query parameters,
  * envelopes, aggregates).
  */
-export * from "./posts";
+export * from "./bookings";
+export * from "./movies";
+export * from "./shows";
+export * from "./theatres";

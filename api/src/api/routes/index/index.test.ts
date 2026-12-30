@@ -24,11 +24,11 @@ describe("GET /health", () => {
 });
 
 describe("OpenAPI document", () => {
-  it("is served and describes the posts routes", async () => {
+  it("is served and describes the booking routes", async () => {
     const res = await api("/openapi.json");
     const spec = (await res.json()) as { paths: Record<string, unknown> };
 
     expect(res.status).toBe(200);
-    expect(Object.keys(spec.paths)).toContain("/posts");
+    expect(Object.keys(spec.paths)).toContain("/bookings");
   });
 });

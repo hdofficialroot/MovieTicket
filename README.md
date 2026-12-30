@@ -1,7 +1,8 @@
-# Cloudflare Workers starter — Hono + Better Auth + D1 + React
+# Sightline — see the view, then book the seat
 
-A two-package starter for a small production app on Cloudflare's free tier: a typed,
-self-documenting API and a React SPA that talks to it.
+Movie ticket booking where choosing a seat puts you in it: a 3D auditorium built from the
+screen's real measurements. Two packages on Cloudflare's free tier, a typed API and a React
+SPA. [`docs/PRODUCT.md`](docs/PRODUCT.md) has the logins, the pages and the ER diagram.
 
 [`docs/LIMITS.md`](docs/LIMITS.md) is the budget every change gets measured against.
 
@@ -9,6 +10,7 @@ self-documenting API and a React SPA that talks to it.
 | ------------------------------------ | ---------------------------------------------------------------------------- |
 | [`api/`](api/)                       | Hono + Zod + OpenAPI on Cloudflare Workers, Drizzle ORM over D1, Better Auth |
 | [`ui/`](ui/)                         | Vite + React 19 SPA, deployed as static assets on Workers                    |
+| [`docs/PRODUCT.md`](docs/PRODUCT.md) | Logins, pages, ER diagram, and what is left before launch                    |
 | [`docs/API.md`](docs/API.md)         | The contract between them                                                    |
 | [`docs/SCHEMA.md`](docs/SCHEMA.md)   | Database conventions — timestamps, booleans, keys, migrations                |
 | [`docs/LIMITS.md`](docs/LIMITS.md)   | Cloudflare free-plan ceilings, and where this sits against them              |
@@ -69,7 +71,8 @@ npm install
 npm run dev                           # http://localhost:5173
 ```
 
-Sign in as **`admin` / `admin12345`** (from [`api/scripts/seed.ts`](api/scripts/seed.ts) —
+Sign in as **`customer` / `customer12345`**, **`manager` / `manager12345`** or
+**`admin` / `admin12345`** (from [`api/scripts/seed.ts`](api/scripts/seed.ts) —
 development credentials, never seed them anywhere reachable).
 
 Worth opening straight away:
@@ -83,7 +86,7 @@ Worth opening straight away:
 
 ## Making it yours
 
-The template ships with placeholder names in five places. Change them before the first
+The code still has the template's placeholder names in four places. Change them before the first
 deploy — a Worker's name is part of its hostname, and renaming afterwards creates a second
 Worker rather than renaming the first.
 
@@ -92,14 +95,7 @@ Worker rather than renaming the first.
 | `app-api`   | `api/package.json` (name), `api/wrangler.jsonc` (name)                              |
 | `app-ui`    | `ui/package.json` (name), `ui/wrangler.jsonc` (name)                                |
 | `app-db`    | `api/wrangler.jsonc` (`database_name`) and the `db:*` scripts in `api/package.json` |
-| `App API`   | `api/src/config/app-metadata.ts` — the title on the docs page                       |
 | `app.local` | `AUTH_EMAIL_DOMAIN` in `api/.dev.vars.example` and `api/wrangler.jsonc`             |
-
-Then delete the example domain. `posts` exists to demonstrate the full path from table to
-tested route; it is not load-bearing. Removing it means deleting
-`api/src/db/schema/posts.ts`, `api/src/db/zod/posts.ts`, `api/src/api/routes/posts/`, the
-export lines in the two `index.ts` barrels, the `postsRouter` line in `api/src/app.ts`,
-`ui/routes/Posts.tsx`, and the `posts` entry in `resetDatabase` in `api/test/fixtures.ts`.
 
 ## How a request flows
 
@@ -146,7 +142,7 @@ Then a test file next to them, and a line in [`docs/API.md`](docs/API.md).
 
 ```bash
 cd api && npm run typecheck && npm run lint && npm test && npx wrangler deploy --dry-run
-cd ui  && npm run typecheck && npm run lint && npm run build
+cd ui  && npm run typecheck && npm run lint && npm test && npm run build
 ```
 
 Typechecking is not the same as resolving and bundling: a module can satisfy the type
@@ -173,11 +169,10 @@ disappears; the code comments mark where.
 because they are mounted as a catch-all handler, so without Better Auth's `openAPI` plugin
 the entire auth surface would be undocumented.
 
-**Migrations are committed, and are history.** `0000_*` creates the Better Auth tables and
-`posts`. Change a table, run `npm run db:generate`, and commit the migration it writes —
+**Migrations are committed, and are history.** `0000_*` creates the Better Auth tables,
+`0001_*` drops the template's example table and `0002_*` creates the booking tables. Change a table, run `npm run db:generate`, and commit the migration it writes —
 never edit one that has been applied anywhere, and never regenerate the set from scratch
-once anything is deployed. If you delete the `posts` example, the next `db:generate`
-produces a migration that drops it, which is correct.
+once anything is deployed.
 
 **No shared package between `api/` and `ui/`.** They are separate npm projects with separate
 `node_modules`, and the API's types are not importable from the UI. That is deliberate:

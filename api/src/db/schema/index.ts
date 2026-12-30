@@ -10,5 +10,8 @@
  * here and is re-exported below.
  */
 export * from "./auth.generated";
+export * from "./bookings";
 export * from "./columns";
-export * from "./posts";
+export * from "./movies";
+export * from "./shows";
+export * from "./theatres";

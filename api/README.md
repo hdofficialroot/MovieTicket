@@ -19,13 +19,13 @@ Generate a secret with `openssl rand -base64 32`.
 without it `typecheck` fails on `Cloudflare.Env`. It also regenerates the migrations (a
 no-op until you change a table) and applies them locally.
 
-Migrations **are** committed — `0000_*` creates the Better Auth tables and `posts`. Commit
+Migrations **are** committed — `0000_*` creates the Better Auth tables and `0002_*` the booking tables. Commit
 every one you generate afterwards, and never edit one that has already been applied.
 
 Seed data (needs `npm run dev` running — phase 2 goes over HTTP):
 
 ```bash
-npm run db:seed:local              # admin / admin12345
+npm run db:seed:local              # customer, manager and admin accounts
 ```
 
 ## Layout
@@ -65,37 +65,37 @@ status codes checkable and the queries testable without a running server.
 code the handler may return.
 
 ```ts
-export const getPostRoute = createRoute({
-  tags: ["Posts"],
-  path: "/posts/{id}",
+export const getBookingRoute = createRoute({
+  tags: ["Bookings"],
+  path: "/bookings/{id}",
   method: "get",
   middleware: [requireAuth()],
   request: { headers: authorizationHeaderSchema, params: IdParamsSchema },
   responses: {
-    [HttpStatusCodes.OK]: jsonContent(postSchemas.select, "The post"),
-    [HttpStatusCodes.NOT_FOUND]: jsonContent(notFound, "No such post"),
+    [HttpStatusCodes.OK]: jsonContent(bookingDetailSchema, "The booking"),
+    [HttpStatusCodes.NOT_FOUND]: messageContent("Booking not found"),
     // …every other status this route can produce
   },
 });
-export type GetPostRoute = typeof getPostRoute;
+export type GetBookingRoute = typeof getBookingRoute;
 ```
 
-That list is enforced. `AppRouteHandler<GetPostRoute>` makes TypeScript reject a
+That list is enforced. `AppRouteHandler<GetBookingRoute>` makes TypeScript reject a
 `c.json(body, status)` whose status is not declared or whose body does not match — so a new
 failure path starts here, not in the handler.
 
 **`.services.ts` — the queries.** Database client first, `Result<T>` back, no Hono context.
 
 ```ts
-export const getPost = async (
+export const getMovie = async (
   db: DrizzleD1WithSchema,
   id: number,
-): Promise<Result<null | Post>> =>
+): Promise<Result<Movie | null>> =>
   tryCatch(async () => {
     const [row] = await db
       .select()
-      .from(posts)
-      .where(eq(posts.id, id))
+      .from(movies)
+      .where(eq(movies.id, id))
       .limit(1);
     return row ?? null; // absence is data, not an error
   });
@@ -150,8 +150,8 @@ $EDITOR src/app.ts                         # import + one line in apiRoutes
 $EDITOR src/api/routes/widgets/widgets.test.ts
 ```
 
-Copy `src/api/routes/posts/` as the starting point — it is the reference implementation, and
-its test file covers the four things worth proving: the guard rejects, validation rejects,
+Copy `src/api/routes/movies/` as the starting point — it is the simplest one.
+`bookings.test.ts` covers the four things worth proving: the guard rejects, validation rejects,
 the happy path works, and someone else's data is out of reach.
 
 ## Auth

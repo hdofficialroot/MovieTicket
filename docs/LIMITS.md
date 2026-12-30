@@ -43,7 +43,7 @@ one.
 
 | Limit                   | **Free (the budget)** | Paid (reference) | This template today       |
 | ----------------------- | --------------------- | ---------------- | ------------------------- |
-| Worker size (gzip)      | **3 MB**              | 10 MB            | 276.84 KiB minified — ~9% |
+| Worker size (gzip)      | **3 MB**              | 10 MB            | 282.39 KiB minified — ~9% |
 | Startup CPU time        | **1 s**               | 1 s              | 57.2 ms active — ~6%      |
 | CPU per invocation      | **10 ms**             | 30 s (max 5 min) | See the subtraction above |
 | Memory                  | 128 MB                | 128 MB           | not measured              |
@@ -69,8 +69,9 @@ D1, which this API depends on:
 
 ## What to watch as the app grows
 
-**D1 queries per invocation (50).** `GET /posts` runs roughly four to five today: the session
-lookup, the user row `requireAuth` re-reads, then the page and its count. Comfortable — but
+**D1 queries per invocation (50).** The heaviest route is `POST /bookings/{id}/confirm` at
+about seven: the session lookup, the user row `requireAuth` re-reads, the booking and its seats,
+the update, then both reads again. Comfortable — but
 the realistic way to breach 50 is an N+1 inside a list handler, where the count scales with
 rows returned rather than with the code. A `limit` of 100 and one query per row is 100
 queries and a hard failure. Load related rows with a join or a single `IN` query, watching the
@@ -80,10 +81,13 @@ queries and a hard failure. Load related rows with a join or a single `IN` query
 long before it is a latency one. Every table in `api/src/db/schema/` should have an index for
 the query it exists to serve — [`SCHEMA.md`](SCHEMA.md) covers this.
 
+The seat map (`GET /shows/{id}`) is the one to watch: it reads two rows per seat sold, so up to
+about 400 for a full 190-seat screen, or some 12,000 views of a sold-out show a day.
+
 **Bound parameters (100).** The one ceiling the Paid plan does not raise. A `WHERE id IN (…)`
 built from a page of results will hit it — batch, or restructure the query.
 
-**Bundle size (3 MB gzip).** 277 KiB today, most of it Better Auth plus the Scalar docs page.
+**Bundle size (3 MB gzip).** 282 KiB today, most of it Better Auth plus the Scalar docs page.
 If a dependency moves this noticeably, check whether it is being pulled in at module scope
 when only one route needs it. Dropping the `openAPI()` plugin and `registerScalarUI` is the
 lever if it ever matters, at the cost of the interactive docs.

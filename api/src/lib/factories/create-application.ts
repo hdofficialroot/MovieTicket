@@ -37,7 +37,7 @@ export function createApplication() {
     )
     .use(secureHeaders())
     .use(requestId())
-    .use(serveEmojiFavicon("🚀"))
+    .use(serveEmojiFavicon("🎬"))
     .use(loggerMiddleware())
     .use(dbMiddleware())
     .use(authMiddleware())

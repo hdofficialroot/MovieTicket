@@ -7,7 +7,7 @@ import { toast } from "./toast";
  *
  * Everything a component would otherwise repeat lives here: the bearer token, JSON
  * encoding, a timeout, turning a failure into a message a person can read, and signing out
- * on a 401. A component calls `api<Post[]>("/posts")` and handles data.
+ * on a 401. A component calls `api<Booking>("/bookings/1")` and handles data.
  */
 
 /**
@@ -186,14 +186,14 @@ export async function api<T = unknown>(
  * CORS `exposeHeaders`. And the response carries no profile, so `/me` supplies the name and
  * role the UI needs.
  */
-export async function signIn(username: string, password: string): Promise<Session> {
+async function authenticate(path: string, credentials: object): Promise<Session> {
   let response: Response;
 
   try {
-    response = await fetchWithTimeout(`${BASE}/api/auth/sign-in/username`, {
+    response = await fetchWithTimeout(`${BASE}/api/auth/${path}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ username, password }),
+      body: JSON.stringify(credentials),
     });
   }
   catch (cause) {
@@ -207,7 +207,7 @@ export async function signIn(username: string, password: string): Promise<Sessio
   }
 
   if (response.status === 401) {
-    throw new ApiError("Wrong username or password.", 401);
+    throw new ApiError("Wrong email, username or password.", 401);
   }
 
   // Sign-in is rate limited server-side; without this the user just sees "Bad request".
@@ -261,6 +261,18 @@ export async function signIn(username: string, password: string): Promise<Sessio
 
   saveSession(session);
   return session;
+}
+
+/** One box takes either; only an email contains an `@`. */
+export function signIn(login: string, password: string): Promise<Session> {
+  return login.includes("@")
+    ? authenticate("sign-in/email", { email: login, password })
+    : authenticate("sign-in/username", { username: login, password });
+}
+
+/** Creates a customer account and signs straight in. Other roles are given by an admin. */
+export function signUp(details: { email: string; name: string; password: string }): Promise<Session> {
+  return authenticate("sign-up/email", details);
 }
 
 /** Signs out locally and tells the API to invalidate the session. Best effort. */
